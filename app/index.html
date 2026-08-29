@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>田间害虫识别</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- 作物选择界面 -->
+    <div id="cropSelect">
+      <header>
+        <p class="brand">田 间 识 别</p>
+        <h1>选择作物品类</h1>
+        <p class="subtitle">选择后加载对应的害虫识别模型</p>
+      </header>
+      <div class="crop-grid">
+        <button class="crop-btn" id="btnGeneral"><span class="crop-emoji">🔍</span>通用识别（全部作物）</button>
+        <button class="crop-btn" id="btnVeg"><span class="crop-emoji">🥬</span>蔬菜</button>
+        <button class="crop-btn" id="btnRice"><span class="crop-emoji">🌾</span>水稻</button>
+        <button class="crop-btn" id="btnFruit"><span class="crop-emoji">🍊</span>果树</button>
+      </div>
+      <button class="knowledge-btn" id="btnKnowledge">📖 防治措施</button>
+    </div>
+
+    <!-- 防治措施知识库 -->
+    <div id="knowledgeScreen" hidden>
+      <header>
+        <div class="top-row">
+          <button id="backFromKnowledge" class="back-btn">← 返回</button>
+        </div>
+        <h1>防治措施</h1>
+      </header>
+      <div class="crop-tabs">
+        <button class="crop-tab active" data-crop="veg">蔬菜</button>
+        <button class="crop-tab" data-crop="rice">水稻</button>
+        <button class="crop-tab" data-crop="fruit">果树</button>
+      </div>
+      <div id="pestList" class="pest-list"></div>
+    </div>
+
+    <!-- 主识别界面 -->
+    <div id="main" hidden>
+      <header>
+        <div class="top-row">
+          <button id="backBtn" class="back-btn">← 切换作物</button>
+        </div>
+        <h1 id="cropTitle">害虫识别</h1>
+      </header>
+
+      <div id="status">正在加载…</div>
+
+      <div class="preview-box">
+        <img id="preview" alt="" hidden>
+        <div id="placeholder"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="cameraBtn">拍照</button>
+        <button class="btn" id="fileBtn">选图</button>
+      </div>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
+      <button class="btn primary" id="recognizeBtn" disabled>⚡ 快速识别</button>
+      <button class="btn primary" id="preciseBtn" disabled>🎯 精确识别</button>
+
+      <div id="result" hidden>
+        <p class="result-head">快速识别</p>
+        <div id="topName">—</div>
+        <div id="topConf">—</div>
+        <div id="advice"></div>
+        <div id="others"></div>
+      </div>
+
+      <div id="preciseResult" hidden>
+        <p class="result-head">精确识别</p>
+        <div id="preciseName">—</div>
+        <button class="btn" id="aiAdviceBtn" hidden>📋 AI 详细方案</button>
+        <div id="chatPanel" hidden>
+          <div id="chatHistory" class="chat-history"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="继续提问，和 AI 协商…">
+            <button class="btn" id="chatSend">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="backBtn2">切换作物</button>
+
+      <footer>仅供识别参考，具体防治请遵当地植保指导</footer>
+    </div>
+
+  </div>
+
+  <button id="settingsBtn" class="settings-btn" title="设置">⚙️</button>
+
+  <div id="settingsScreen" hidden>
+    <header>
+      <div class="top-row">
+        <button id="backFromSettings" class="back-btn">← 返回</button>
+      </div>
+      <h1>设置</h1>
+    </header>
+    <label class="settings-label">API Key</label>
+    <input type="password" id="apiKeyInput" class="settings-input" placeholder="sk-...">
+    <div class="toggle-row">
+      <span>流式输出（逐字显示）</span>
+      <label class="switch">
+        <input type="checkbox" id="streamToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div id="settingsStatus" class="settings-status"></div>
+    <button class="btn primary" id="saveSettings">保存</button>
+    <button class="btn" id="clearCache">清除缓存</button>
+    <footer>API Key 仅保存在本地浏览器</footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
