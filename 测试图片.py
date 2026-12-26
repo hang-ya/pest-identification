@@ -5,7 +5,7 @@
 import os
 import shutil
 
-BASE = r"C:\Users\81482\Desktop\青科赛"
+BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "评委测试图片")
 
 # 三个作物：(目标子文件夹名, 源测试集目录, [(类别文件夹, 中文名), ...])

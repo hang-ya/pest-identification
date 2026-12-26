@@ -35,7 +35,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             model = body.get("model", TEXT_MODEL)
             messages = body.get("messages", [])
             api_key = body.get("api_key") or API_KEY   # 用户自定义优先
-            base_url = body.get("base_url") or BASE_URL
+            base_url = BASE_URL  # 固定上游地址，忽略请求体传入的 base_url
             payload = json.dumps({"model": model, "messages": messages}).encode("utf-8")
             req = urllib.request.Request(
                 base_url + "/chat/completions",

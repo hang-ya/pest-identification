@@ -27,3 +27,8 @@ capacitor/build/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# ============ 密钥 ============
+.env
+*.env
+.env.*

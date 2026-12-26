@@ -8,11 +8,13 @@
 用法：.venv/Scripts/python.exe export_onnx.py
 依赖：需要先装 onnx 包（pip install onnx）
 """
+import os
 import torch
 from torchvision import models
 
-SAVE_PATH = r"C:/Users/81482/Desktop/青科赛/pest_model.pt"
-ONNX_PATH = r"C:/Users/81482/Desktop/青科赛/pest_model.onnx"
+BASE = os.path.dirname(os.path.abspath(__file__))
+SAVE_PATH = os.path.join(BASE, "pest_model.pt")
+ONNX_PATH = os.path.join(BASE, "pest_model.onnx")
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -23,7 +25,7 @@ class_names = ckpt["class_names"]
 print("类别:", class_names)
 
 model = models.mobilenet_v2(weights=None)                                  # 空模型（不加载预训练）
-model.classifier[1] = torch.nn.Linear(model.classifier[1].in_features, len(class_names))  # 换成 8 类分类层
+model.classifier[1] = torch.nn.Linear(model.classifier[1].in_features, len(class_names))  # 换成对应类别数的分类层
 model.load_state_dict(ckpt["model_state"])                                 # 加载训练好的权重
 model = model.to(device).eval()                                            # 切到推理模式
 

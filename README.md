@@ -1,79 +1,142 @@
-# 虫害识别（蔬菜 / 水稻 / 水果害虫识别）
+# PestEye 慧眼识虫 — Identify the pest before spraying
 
-一个面向田间场景的害虫识别 App：拍一张照片，即可识别害虫种类，并给出分级防治建议（🟢不用药 / 🟡低毒药 / 🔴需谨慎）。
+[English](#english) · [中文](#中文)
 
-## 功能特点
+## English
 
-- 🖼️ **图片识别**：用 MobileNetV2 迁移学习训练，模型导出成 ONNX，在浏览器本地推理（onnxruntime-web），不联网也能识别。
-- 🌾 **三类作物**：蔬菜、水稻、水果，各自一个专用模型。
-- 🤖 **AI 防治建议**：接入通义千问（Qwen）大模型，识别后自动生成详细的防治方案。
-- 📱 **跨平台**：网页版开箱即用；另可打包成安卓 App（Capacitor）。
+### The problem
 
-## 技术栈
+When farmers cannot tell which pest is damaging a crop, the safest-looking
+option is often to spray more, spray earlier, or spray a broad-spectrum
+pesticide "just in case". That extra spraying costs money, leaves residues,
+pollutes soil and water, and kills beneficial insects such as bees — even
+when the pest was harmless, or when no spraying was needed at all.
 
-- **训练**：PyTorch + MobileNetV2（迁移学习）
-- **推理**：ONNX Runtime Web（WebAssembly，浏览器端运行）
-- **后端**：Python 标准库 http.server，代理大模型 API
-- **移动端**：Capacitor（安卓）
+### What PestEye does
 
-## 目录结构
+PestEye helps a farmer identify the pest first, then decide how much
+intervention is actually needed:
 
-```
-青科赛/
-├── train.py             # 训练脚本（PyTorch）
-├── export_onnx.py       # 把 .pt 模型导出成 .onnx
-├── verify_onnx.py       # 校验 ONNX 模型
-├── server.py            # 本地服务：托管网页 + 代理通义千问 API
-├── 启动网页版.bat        # 一键启动（双击即可）
-├── app/                 # 网页版本体（HTML/JS/CSS + ONNX 模型 + wasm 运行时）
-│   ├── index.html
-│   ├── app.js
-│   ├── labels.js        # 类别中文名 + 分级防治建议
-│   └── model/           # 各作物的 .onnx 模型
-├── *.pt / *.onnx        # 训练好的模型文件
-└── capacitor/           # 安卓打包配置（构建产物不入库）
-```
+1. Take or upload a photo of the pest.
+2. The app identifies it on-device (offline, in the browser) and shows a
+   graded recommendation: 🟢 no spraying needed / 🟡 low-toxicity option /
+   🔴 spray only with caution.
+3. An optional cloud vision model cross-checks difficult cases and explains
+   the control options in plain language.
 
-> 训练图片数据集（`pest_dataset/`、`pest_fruit/`、`pest_rice/`）体积约 2 GB，**保留在本地、不上传 GitHub**，详见下方「数据集说明」。
+The goal is simple: **spray less, spray only when needed, and spray the
+right thing.**
 
-## 快速开始（网页版）
+### How it is built (briefly)
 
-1. 确保电脑装了 Python（脚本里用的是 `.venv` 虚拟环境）。
-2. 双击 `启动网页版.bat`，会自动启动本地服务并打开浏览器。
-3. 在网页里上传 / 拍摄一张害虫照片，即可识别。
+- Three crop-specific models (vegetables: 9 classes incl. a non-pest class,
+  rice: 15 classes, fruit trees: 33 classes), transfer-learned from
+  torchvision's MobileNetV2 and exported to ONNX for offline in-browser
+  inference with onnxruntime-web.
+- Training data derived from the IP102 insect pest dataset (see
+  Acknowledgements). Reported test accuracy is roughly 82% (vegetables),
+  60% (rice) and 80% (fruit trees) — useful for a first identification, not
+  a replacement for expert advice.
+- Optional cloud cross-check and plain-language advice via Alibaba Cloud
+  Qwen (DashScope). No API key is included in this repository; bring your own.
+- Web app (works offline after first load) plus an Android package via
+  Capacitor. The app UI is currently in Chinese.
 
-> 也可以手动运行：`python server.py`，然后浏览器打开 http://localhost:8000
-
-## 训练自己的模型
+### Quick start
 
 ```bash
-# 用虚拟环境里的 Python 运行
-.venv/Scripts/python.exe train.py <数据集路径> <保存路径>
+python server.py
+# then open http://localhost:8000
 ```
 
-数据集需按以下结构组织（每类害虫一个文件夹）：
+On Windows you can also double-click `启动网页版.bat`.
+To use the optional Qwen features, enter your own DashScope API key in the
+app's settings, or set the `DASHSCOPE_API_KEY` environment variable.
 
+### Training your own model
+
+```bash
+python train.py <dataset_dir> <save_path>
 ```
-数据集/
-├── train/    # 训练集
-├── val/      # 验证集
-└── test/     # 测试集
-    └── 类别名/
-        └── 图片.jpg
+
+Dataset layout: `dataset/{train,val,test}/<class_name>/*.jpg`.
+The training images themselves are not included in this repository
+(~2 GB, kept locally).
+
+### Acknowledgements & licences
+
+- **MobileNetV2 weights**: torchvision `MobileNet_V2_Weights.IMAGENET1K_V1`,
+  from the torchvision project, BSD-3-Clause licence. Only the classifier
+  head and fine-tuning are ours; the pretrained backbone is not.
+- **Training data**: derived from IP102, a large-scale benchmark dataset for
+  insect pest recognition. The dataset is not redistributed here; please
+  obtain it from its original source and follow its terms.
+- **Qwen / DashScope**: cloud vision and language models by Alibaba Cloud,
+  accessed with the user's own API key.
+- **Test images** in `测试图片/` are for demonstration; their original
+  sources were not recorded, so please do not reuse them commercially.
+- This project's own code is released under the MIT licence (see `LICENSE`),
+  except where third-party components above apply.
+
+---
+
+## 中文
+
+### 要解决的问题
+
+农民认不准害虫时，最"保险"的做法往往是多打药、早打药，或者干脆上
+广谱杀虫剂"预防一下"。多打的药要花钱、有残留、污染土壤和水，还会
+误杀蜜蜂等益虫——而很多时候，那只虫子根本无害，或者压根不用打药。
+
+### 慧眼识虫做什么
+
+先认准虫子，再决定要不要打、打多少：
+
+1. 拍一张或上传一张害虫照片；
+2. App 在本地（浏览器内、离线）识别，并给出分级建议：
+   🟢 不用药 / 🟡 低毒药 / 🔴 需谨慎；
+3. 可选的云端视觉模型对疑难情况交叉验证，并用大白话讲清防治办法。
+
+目标很简单：**少打药、该打才打、打对药。**
+
+### 怎么做成的（简要）
+
+- 三个作物专用模型（蔬菜 9 类含非害虫类、水稻 15 类、果树 33 类），
+  由 torchvision 的 MobileNetV2 迁移学习而来，导出为 ONNX，在浏览器里
+  用 onnxruntime-web 离线推理。
+- 训练数据源自 IP102 害虫数据集（见致谢）。测试准确率约蔬菜 82%、
+  水稻 60%、果树 80%——够做初步识别，不能替代专家意见。
+- 可选的云端交叉验证和通俗防治建议由阿里云通义千问（DashScope）提供。
+  本仓库不含任何 API 密钥，请自备。
+- 网页版（首次加载后可离线）+ Capacitor 打包的安卓版。App 界面为中文。
+
+### 快速开始
+
+```bash
+python server.py
+# 然后浏览器打开 http://localhost:8000
 ```
 
-训练完成后会输出：模型 `.pt` 文件、类别名 `class_names.json`、测试准确率、混淆矩阵等。
+Windows 上也可双击 `启动网页版.bat`。要用通义千问功能，在网页设置里
+填自己的 DashScope API Key，或设置环境变量 `DASHSCOPE_API_KEY`。
 
-## 关于通义千问 API 密钥
+### 训练自己的模型
 
-代码里**不内置 API 密钥**。首次使用时，请在网页右上角的「设置」里填入你自己的通义千问（阿里云 DashScope）API Key，会保存在浏览器本地（localStorage）。
+```bash
+python train.py <数据集路径> <保存路径>
+```
 
-后端 `server.py` 也支持从环境变量读取：`DASHSCOPE_API_KEY`。
+数据集结构：`数据集/{train,val,test}/<类别名>/*.jpg`。
+训练图片本身未随仓库上传（约 2 GB，保留在本地）。
 
-## 数据集说明
+### 致谢与许可
 
-训练用图片数据集未随代码上传（体积过大）。如需复现训练，请自行采集或整理害虫图片，按上述目录结构放入本地，再运行 `train.py`。
-
-## 开源协议
-
-供学习与参赛交流使用。
+- **MobileNetV2 权重**：torchvision 的
+  `MobileNet_V2_Weights.IMAGENET1K_V1`，来自 torchvision 项目，
+  BSD-3-Clause 许可。我们只做了分类头和微调，预训练骨干不是我们的。
+- **训练数据**：源自 IP102 大规模害虫识别基准数据集。本仓库不重新分发
+  该数据集，请从原始来源获取并遵守其条款。
+- **通义千问 / DashScope**：阿里云的云端视觉与语言模型，用使用者自己的
+  API Key 调用。
+- `测试图片/` 中的图片仅供演示，原始来源未记录，请勿商用复用。
+- 本项目自有代码以 MIT 许可发布（见 `LICENSE`），上述第三方组件除外。

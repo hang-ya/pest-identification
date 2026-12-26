@@ -16,9 +16,10 @@ import onnxruntime as ort
 from PIL import Image
 from torchvision import transforms
 
-ONNX_PATH    = r"C:/Users/81482/Desktop/青科赛/pest_model.onnx"
-DATA_DIR     = r"C:/Users/81482/Desktop/青科赛/pest_dataset"
-CLASS_NAMES  = json.load(open(r"C:/Users/81482/Desktop/青科赛/class_names.json", encoding="utf-8"))
+BASE = os.path.dirname(os.path.abspath(__file__))
+ONNX_PATH    = os.path.join(BASE, "pest_model.onnx")
+DATA_DIR     = os.path.join(BASE, "pest_dataset")
+CLASS_NAMES  = json.load(open(os.path.join(BASE, "class_names.json"), encoding="utf-8"))
 
 # 预处理（必须和训练时完全一致）
 tf = transforms.Compose([

@@ -2,7 +2,7 @@
 """
 蔬菜害虫识别 —— MobileNetV2 迁移学习训练脚本
 ================================================
-数据：pest_dataset/{train,val,test}/8 类（每类一个文件夹）
+数据：pest_dataset/{train,val,test}/9 类（8 类蔬菜害虫 + 1 类非害虫，每类一个文件夹）
 输出：
   - pest_model.pt       训练好的模型
   - class_names.json    类别名（英文文件夹名）
@@ -23,7 +23,8 @@ from torchvision import datasets, transforms, models
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
 # ==================== 配置（想调参数就改这里）====================
-DATA_DIR      = sys.argv[1] if len(sys.argv) > 1 else r"C:/Users/81482/Desktop/青科赛/pest_dataset"   # 数据集路径（命令行第1参数）
+BASE = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR      = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "pest_dataset")   # 数据集路径（命令行第1参数）
 BATCH_SIZE    = 32        # 每批图片数
 IMG_SIZE      = 224       # 输入图片尺寸（MobileNetV2 标准）
 LR_HEAD       = 0.001     # 阶段1：分类头学习率
@@ -31,7 +32,7 @@ LR_FT         = 0.0001    # 阶段2：微调学习率（更小，避免破坏预
 EPOCHS_HEAD   = 8         # 阶段1 训练轮数（只训分类头）
 EPOCHS_FT     = 5         # 阶段2 训练轮数（微调全模型）
 # 类别数自动检测（见下方模型定义处的 len(class_names)）
-SAVE_PATH     = sys.argv[2] if len(sys.argv) > 2 else r"C:/Users/81482/Desktop/青科赛/pest_model.pt"
+SAVE_PATH     = sys.argv[2] if len(sys.argv) > 2 else os.path.join(BASE, "pest_model.pt")
 # ================================================================
 
 # 固定随机种子，保证结果可复现（答辩时能复现同样结果）
@@ -85,7 +86,7 @@ val_loader   = DataLoader(val_ds,   batch_size=BATCH_SIZE, shuffle=False, num_wo
 test_loader  = DataLoader(test_ds,  batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
 
 # ==================== 模型（MobileNetV2 迁移学习）====================
-# 用 ImageNet 预训练权重，把最后一层换成 8 类分类层
+# 用 ImageNet 预训练权重，把最后一层换成 9 类（8 类蔬菜害虫 + 1 类非害虫）分类层
 model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
 model.classifier[1] = nn.Linear(model.classifier[1].in_features, len(class_names))
 model = model.to(device)
@@ -171,7 +172,7 @@ print(classification_report(all_labels, all_preds, target_names=class_names, dig
 torch.save({"model_state": model.state_dict(), "class_names": class_names}, SAVE_PATH)
 print(f"\n模型已保存: {SAVE_PATH}")
 
-with open(r"C:/Users/81482/Desktop/青科赛/class_names.json", "w", encoding="utf-8") as f:
+with open(os.path.join(BASE, "class_names.json"), "w", encoding="utf-8") as f:
     json.dump(class_names, f, ensure_ascii=False, indent=2)
 print("类别名已保存: class_names.json")
 print("\n训练完成！")

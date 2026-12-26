@@ -7,8 +7,8 @@
 import os
 import shutil
 
-SRC = r"C:/Users/81482/Desktop/青科赛/archive/classification"
-DST = r"C:/Users/81482/Desktop/青科赛/pest_dataset"
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "archive", "classification")
+DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pest_dataset")
 
 # 0-based 类别编号 -> (英文文件夹名, 中文名)
 CLASSES = {

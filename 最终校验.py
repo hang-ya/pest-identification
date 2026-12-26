@@ -9,7 +9,7 @@ from PIL import Image
 from torchvision import transforms
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-BASE = r"C:\Users\81482\Desktop\青科赛"
+BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "评委测试图片")
 CONF = 0.6
 
